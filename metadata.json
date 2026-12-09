@@ -1,0 +1,6 @@
+{
+  "name": "Araboostify",
+  "description": "Araboostify — Complete Social Media Marketing (SMM) platform with real API provider routing, multi-currency deposits, 20% referral commissions, support tickets, and full admin control.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

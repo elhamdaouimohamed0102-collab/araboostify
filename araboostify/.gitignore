@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Local user uploads, keys and local databases
+uploads/
+*.pem
+*.key
+*.sqlite
+*.db

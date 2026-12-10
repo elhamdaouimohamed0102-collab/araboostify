@@ -15,7 +15,7 @@
       content="Boost your social media with Araboostify. Best SMM services & digital subscriptions. أسرع خدمات زيادة المتابعين والاشتراكات الرقمية."
     />
 
-    />
+  
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,5 +41,87 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
    <script src="//code.tidio.co/fczgpeksguvuqhet5s6ux5zmfdj3tbws.js" async></script> 
+        <script>
+      window.addEventListener("load", function () {
+        const checkTidio = setInterval(function () {
+          const tidioIframe = document.getElementById("tidio-chat-iframe");
+          if (tidioIframe) {
+            clearInterval(checkTidio);
+
+            // إنشاء مقبض صغير للسحب فوق الأيقونة ليعرف الزائر أنه يمكنه تحريكها
+            const dragHandle = document.createElement("div");
+            dragHandle.innerHTML = "⠿";
+            dragHandle.title = "اسحب لتحريك المحادثة";
+            Object.assign(dragHandle.style, {
+              position: "fixed",
+              bottom: "82px",
+              right: "28px",
+              width: "26px",
+              height: "20px",
+              backgroundColor: "#6d28d9",
+              color: "#fff",
+              borderRadius: "10px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "14px",
+              cursor: "grab",
+              zIndex: "2147483647",
+              boxShadow: "0 2px 6px rgba(0,0,0,0.3)",
+              userSelect: "none",
+              touchAction: "none"
+            });
+            document.body.appendChild(dragHandle);
+
+            let isDragging = false;
+            let startX, startY, initialRight, initialBottom;
+
+            const startDrag = (e) => {
+              isDragging = true;
+              dragHandle.style.cursor = "grabbing";
+              const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+              const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+              startX = clientX;
+              startY = clientY;
+              initialRight = parseInt(window.getComputedStyle(tidioIframe).right) || 10;
+              initialBottom = parseInt(window.getComputedStyle(tidioIframe).bottom) || 10;
+            };
+
+            const onDrag = (e) => {
+              if (!isDragging) return;
+              e.preventDefault();
+              const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+              const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+              const dx = startX - clientX;
+              const dy = startY - clientY;
+
+              const newRight = Math.max(0, Math.min(window.innerWidth - 70, initialRight + dx));
+              const newBottom = Math.max(0, Math.min(window.innerHeight - 70, initialBottom + dy));
+
+              tidioIframe.style.setProperty("right", newRight + "px", "important");
+              tidioIframe.style.setProperty("bottom", newBottom + "px", "important");
+
+              dragHandle.style.right = (newRight + 18) + "px";
+              dragHandle.style.bottom = (newBottom + 72) + "px";
+            };
+
+            const stopDrag = () => {
+              isDragging = false;
+              dragHandle.style.cursor = "grab";
+            };
+
+            dragHandle.addEventListener("mousedown", startDrag);
+            window.addEventListener("mousemove", onDrag);
+            window.addEventListener("mouseup", stopDrag);
+
+            dragHandle.addEventListener("touchstart", startDrag, { passive: false });
+            window.addEventListener("touchmove", onDrag, { passive: false });
+            window.addEventListener("touchend", stopDrag);
+          }
+        }, 500);
+      });
+    </script>
+
   </body>
 </html>

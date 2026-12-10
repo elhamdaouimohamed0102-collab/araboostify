@@ -53,108 +53,205 @@
         } catch (e) {}
       })();
     </script>
+
+    <!-- تصميم الروبوت (أسماء الكلاسات abx- لا تتعارض مع تصميم موقعك) -->
+    <style>
+      html.tidio-boot #tidio-chat,
+      html.tidio-boot #tidio-chat-iframe { visibility: hidden !important; }
+
+      .abx-bot {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        width: 68px;
+        height: 68px;
+        z-index: 2147483646;
+        display: none;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        filter: drop-shadow(0 8px 14px rgba(109, 40, 217, 0.45));
+      }
+      .abx-bot.show { display: block; }
+      .abx-bot svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        pointer-events: none;
+        animation: abx-float 3s ease-in-out infinite;
+        transition: transform 0.15s ease;
+      }
+      .abx-bot.drag { cursor: grabbing; }
+      .abx-bot.drag svg { animation: none; transform: scale(1.1) rotate(-4deg); }
+      .abx-eye {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: abx-blink 4s infinite;
+      }
+      .abx-ant { animation: abx-glow 1.6s ease-in-out infinite; }
+      @keyframes abx-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+      @keyframes abx-blink { 0%,92%,100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+      @keyframes abx-glow { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+    </style>
   </head>
 
   <body class="bg-slate-50 text-slate-900 dark:bg-[#070913] dark:text-slate-100 antialiased selection:bg-violet-600/20 selection:text-violet-600 dark:selection:text-violet-300">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
 
-    <!-- Tidio Chat: استبدل YOUR_PUBLIC_KEY بمفتاحك -->
-    <script src="//code.tidio.co/YOUR_PUBLIC_KEY.js" async></script>
-
-    <!-- تحريك أيقونة Tidio بالإصبع -->
+    <!-- إخفاء أيقونة Tidio الأصلية لحظة التحميل -->
     <script>
-      document.addEventListener("tidioChat-ready", function () {
-        var iframe = document.getElementById("tidio-chat-iframe");
-        if (!iframe) return;
+      document.documentElement.classList.add('tidio-boot');
+      setTimeout(function () { document.documentElement.classList.remove('tidio-boot'); }, 8000);
+    </script>
 
-        var KEY = "tidio_pos";
-        var pos = null;
-        try { pos = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    <!-- Tidio Chat -->
+    <script src="//code.tidio.co/fczgpeksguvuqhet5s6ux5zmfdj3tbws.js" async></script>
 
-        var overlay = document.createElement("div");
-        Object.assign(overlay.style, {
-          position: "fixed",
-          zIndex: "2147483647",
-          background: "transparent",
-          touchAction: "none",
-          cursor: "grab",
-          borderRadius: "50%"
-        });
-        document.body.appendChild(overlay);
+    <!-- الروبوت: قابل للسحب بالإصبع، والضغطة تفتح المحادثة -->
+    <script>
+      (function () {
+        var started = false;
 
-        function applyPos() {
-          if (!pos) return;
-          iframe.style.setProperty("right", pos.right + "px", "important");
-          iframe.style.setProperty("bottom", pos.bottom + "px", "important");
-        }
-        function clearPos() {
-          iframe.style.removeProperty("right");
-          iframe.style.removeProperty("bottom");
-        }
-        function syncOverlay() {
-          var r = iframe.getBoundingClientRect();
-          overlay.style.left = r.left + "px";
-          overlay.style.top = r.top + "px";
-          overlay.style.width = r.width + "px";
-          overlay.style.height = r.height + "px";
-        }
+        function init() {
+          if (started) return;
+          var api = window.tidioChatApi;
+          if (!api) return;
+          started = true;
 
-        applyPos();
-        setTimeout(syncOverlay, 150);
-        window.addEventListener("resize", function () { setTimeout(syncOverlay, 150); });
-
-        window.tidioChatApi.on("open", function () {
-          overlay.style.display = "none";
-          clearPos();
-        });
-        window.tidioChatApi.on("close", function () {
-          applyPos();
-          overlay.style.display = "block";
-          setTimeout(syncOverlay, 250);
-        });
-
-        var down = false, moved = false, sx, sy, startRight, startBottom;
-
-        overlay.addEventListener("pointerdown", function (e) {
-          down = true;
-          moved = false;
-          overlay.setPointerCapture(e.pointerId);
-          overlay.style.cursor = "grabbing";
-          var r = iframe.getBoundingClientRect();
-          sx = e.clientX;
-          sy = e.clientY;
-          startRight = window.innerWidth - r.right;
-          startBottom = window.innerHeight - r.bottom;
-        });
-
-        overlay.addEventListener("pointermove", function (e) {
-          if (!down) return;
-          var dx = e.clientX - sx, dy = e.clientY - sy;
-          if (!moved && Math.hypot(dx, dy) < 6) return;
-          moved = true;
-          var w = iframe.offsetWidth, h = iframe.offsetHeight;
-          pos = {
-            right: Math.max(0, Math.min(window.innerWidth - w, startRight - dx)),
-            bottom: Math.max(0, Math.min(window.innerHeight - h, startBottom - dy))
-          };
-          applyPos();
-          syncOverlay();
-        });
-
-        function end() {
-          if (!down) return;
-          down = false;
-          overlay.style.cursor = "grab";
-          if (moved) {
-            try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch (e) {}
-          } else {
-            window.tidioChatApi.open();
+          function setVisible(v) {
+            if (api.display) api.display(v);
+            else if (v) api.show(); else api.hide();
           }
+
+          setVisible(false);
+          document.documentElement.classList.remove('tidio-boot');
+
+          var KEY = 'abx_bot_pos';
+          var M = 10; // هامش عن حافة الشاشة
+
+          var bot = document.createElement('div');
+          bot.className = 'abx-bot';
+          bot.setAttribute('role', 'button');
+          bot.setAttribute('aria-label', 'فتح المحادثة');
+          bot.innerHTML =
+            '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+              '<defs>' +
+                '<linearGradient id="abxG" x1="0" y1="0" x2="1" y2="1">' +
+                  '<stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#5b21b6"/>' +
+                '</linearGradient>' +
+              '</defs>' +
+              '<line x1="50" y1="12" x2="50" y2="24" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/>' +
+              '<circle class="abx-ant" cx="50" cy="10" r="5.5" fill="#fbbf24"/>' +
+              '<rect x="5" y="46" width="10" height="20" rx="5" fill="#4c1d95"/>' +
+              '<rect x="85" y="46" width="10" height="20" rx="5" fill="#4c1d95"/>' +
+              '<rect x="13" y="22" width="74" height="64" rx="28" fill="url(#abxG)" stroke="#ffffff" stroke-width="2.5"/>' +
+              '<path d="M27 32 Q40 25 56 27" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.35"/>' +
+              '<rect x="22" y="36" width="56" height="38" rx="19" fill="#0f0a2a"/>' +
+              '<ellipse class="abx-eye" cx="38" cy="54" rx="6.5" ry="8" fill="#67e8f9"/>' +
+              '<ellipse class="abx-eye" cx="62" cy="54" rx="6.5" ry="8" fill="#67e8f9"/>' +
+              '<circle cx="36" cy="51" r="2.2" fill="#ffffff"/>' +
+              '<circle cx="60" cy="51" r="2.2" fill="#ffffff"/>' +
+              '<circle cx="29" cy="64" r="4" fill="#f9a8d4" opacity="0.85"/>' +
+              '<circle cx="71" cy="64" r="4" fill="#f9a8d4" opacity="0.85"/>' +
+              '<path d="M44 63 Q50 69.5 56 63" stroke="#67e8f9" stroke-width="2.8" stroke-linecap="round" fill="none"/>' +
+              '<circle cx="82" cy="27" r="7.5" fill="#22c55e" stroke="#ffffff" stroke-width="2.5"/>' +
+            '</svg>';
+          document.body.appendChild(bot);
+
+          // استرجاع المكان المحفوظ
+          var pos = null;
+          try { pos = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+
+          function clamp(p) {
+            var w = bot.offsetWidth || 68, h = bot.offsetHeight || 68;
+            return {
+              right: Math.max(0, Math.min(window.innerWidth - w, p.right)),
+              bottom: Math.max(0, Math.min(window.innerHeight - h, p.bottom))
+            };
+          }
+          function apply(p) {
+            bot.style.right = p.right + 'px';
+            bot.style.bottom = p.bottom + 'px';
+          }
+
+          bot.classList.add('show');
+          if (pos && typeof pos.right === 'number') apply(clamp(pos));
+
+          window.addEventListener('resize', function () {
+            var r = bot.getBoundingClientRect();
+            apply(clamp({ right: window.innerWidth - r.right, bottom: window.innerHeight - r.bottom }));
+          });
+
+          // فتح وإغلاق المحادثة
+          function openChat() {
+            bot.classList.remove('show');
+            setVisible(true);
+            api.open();
+          }
+          api.on('open', function () { bot.classList.remove('show'); });
+          api.on('close', function () {
+            setVisible(false);
+            bot.classList.add('show');
+          });
+
+          // السحب بالإصبع أو الفأرة
+          var down = false, moved = false, sx, sy, startRight, startBottom;
+
+          bot.addEventListener('pointerdown', function (e) {
+            down = true; moved = false;
+            bot.setPointerCapture(e.pointerId);
+            var r = bot.getBoundingClientRect();
+            sx = e.clientX; sy = e.clientY;
+            startRight = window.innerWidth - r.right;
+            startBottom = window.innerHeight - r.bottom;
+            bot.style.transition = 'none';
+          });
+
+          bot.addEventListener('pointermove', function (e) {
+            if (!down) return;
+            var dx = e.clientX - sx, dy = e.clientY - sy;
+            if (!moved && Math.hypot(dx, dy) < 6) return;
+            if (!moved) { moved = true; bot.classList.add('drag'); }
+            e.preventDefault();
+            apply(clamp({ right: startRight - dx, bottom: startBottom - dy }));
+          });
+
+          function end() {
+            if (!down) return;
+            down = false;
+            bot.classList.remove('drag');
+            if (moved) {
+              // الالتصاق بأقرب حافة (يمين أو يسار)
+              var r = bot.getBoundingClientRect();
+              var w = bot.offsetWidth;
+              var cur = { right: window.innerWidth - r.right, bottom: window.innerHeight - r.bottom };
+              var centerX = r.left + w / 2;
+              cur.right = centerX > window.innerWidth / 2 ? M : window.innerWidth - w - M;
+              cur = clamp(cur);
+              bot.style.transition = 'right 0.25s ease';
+              apply(cur);
+              setTimeout(function () { bot.style.transition = 'none'; }, 300);
+              try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {}
+            } else {
+              openChat();
+            }
+          }
+          bot.addEventListener('pointerup', end);
+          bot.addEventListener('pointercancel', end);
         }
-        overlay.addEventListener("pointerup", end);
-        overlay.addEventListener("pointercancel", end);
-      });
+
+        document.addEventListener('tidioChat-ready', init);
+
+        // احتياط لو فات الحدث: فحص كل نصف ثانية لمدة 20 ثانية
+        var tries = 0;
+        var timer = setInterval(function () {
+          init();
+          if (started || ++tries > 40) clearInterval(timer);
+        }, 500);
+      })();
     </script>
   </body>
 </html>

@@ -2,10 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="google-site-verification" content="owx83cVcoK9GQP-ws2JAGZ9ADv2eBh44ryswZ7iVW-0" />
-    <link rel="icon" type="image/png" href="/favicon.png" /><meta name="msvalidate.01" content="D68655AAFA00FD3E0BC071B55791CB15" />
 
+    <!-- التحقق من Google Search Console -->
+    <meta name="google-site-verification" content="owx83cVcoK9GQP-ws2JAGZ9ADv2eBh44ryswZ7iVW-0" />
+    <!-- التحقق من Bing Webmaster Tools -->
+    <meta name="msvalidate.01" content="D68655AAFA00FD3E0BC071B55791CB15" />
+
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>Araboostify | SMM Panel & Digital Subscriptions - سيرفر متابعين واشتراكات رقمية</title>
     <meta
       name="description"
@@ -16,15 +21,18 @@
       property="og:description"
       content="Boost your social media with Araboostify. Best SMM services & digital subscriptions. أسرع خدمات زيادة المتابعين والاشتراكات الرقمية."
     />
-
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://googleapis.com" />
-    <link rel="preconnect" href="https://gstatic.com" crossorigin />
+
+    <!-- الخطوط (الروابط القديمة كانت ناقصة/خاطئة) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://googleapis.com"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- الوضع الداكن / الفاتح -->
     <script>
       (function () {
         try {
@@ -38,99 +46,107 @@
       })();
     </script>
   </head>
+
   <body class="bg-slate-50 text-slate-900 dark:bg-[#070913] dark:text-slate-100 antialiased selection:bg-violet-600/20 selection:text-violet-600 dark:selection:text-violet-300">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script src="https://tidio.co" async></script>
 
+    <!-- Tidio Chat: استبدل YOUR_PUBLIC_KEY بمفتاحك -->
+    <script src="//code.tidio.co/YOUR_PUBLIC_KEY.js" async></script>
+
+    <!-- تحريك أيقونة Tidio بالإصبع -->
     <script>
-      (function () {
-        const checkTidio = setInterval(function () {
-          const tidioWrapper = document.getElementById("tidio-chat");
-          const tidioIframe = document.getElementById("tidio-chat-iframe");
-          const target = tidioIframe || tidioWrapper;
+      document.addEventListener("tidioChat-ready", function () {
+        var iframe = document.getElementById("tidio-chat-iframe");
+        if (!iframe) return;
 
-          if (target) {
-            clearInterval(checkTidio);
+        var KEY = "tidio_pos";
+        var pos = null;
+        try { pos = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 
-            const dragHandle = document.createElement("div");
-            dragHandle.innerHTML = "⠿";
-            dragHandle.title = "اسحب لتحريك المحادثة";
-            Object.assign(dragHandle.style, {
-              position: "fixed",
-              bottom: "85px",
-              right: "28px",
-              width: "30px",
-              height: "22px",
-              backgroundColor: "#6d28d9",
-              color: "#fff",
-              borderRadius: "12px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "15px",
-              cursor: "grab",
-              zIndex: "2147483647",
-              boxShadow: "0 4px 10px rgba(0,0,0,0.4)",
-              userSelect: "none",
-              touchAction: "none"
-            });
-            document.body.appendChild(dragHandle);
+        var overlay = document.createElement("div");
+        Object.assign(overlay.style, {
+          position: "fixed",
+          zIndex: "2147483647",
+          background: "transparent",
+          touchAction: "none",
+          cursor: "grab",
+          borderRadius: "50%"
+        });
+        document.body.appendChild(overlay);
 
-            let isDragging = false;
-            let startX, startY, initialRight, initialBottom;
+        function applyPos() {
+          if (!pos) return;
+          iframe.style.setProperty("right", pos.right + "px", "important");
+          iframe.style.setProperty("bottom", pos.bottom + "px", "important");
+        }
+        function clearPos() {
+          iframe.style.removeProperty("right");
+          iframe.style.removeProperty("bottom");
+        }
+        function syncOverlay() {
+          var r = iframe.getBoundingClientRect();
+          overlay.style.left = r.left + "px";
+          overlay.style.top = r.top + "px";
+          overlay.style.width = r.width + "px";
+          overlay.style.height = r.height + "px";
+        }
 
-            const startDrag = (e) => {
-              isDragging = true;
-              dragHandle.style.cursor = "grabbing";
-              const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-              const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-              startX = clientX;
-              startY = clientY;
-              initialRight = parseInt(window.getComputedStyle(target).right) || 0;
-              initialBottom = parseInt(window.getComputedStyle(target).bottom) || 0;
-            };
+        applyPos();
+        setTimeout(syncOverlay, 150);
+        window.addEventListener("resize", function () { setTimeout(syncOverlay, 150); });
 
-            const onDrag = (e) => {
-              if (!isDragging) return;
-              e.preventDefault();
-              const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-              const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        window.tidioChatApi.on("open", function () {
+          overlay.style.display = "none";
+          clearPos();
+        });
+        window.tidioChatApi.on("close", function () {
+          applyPos();
+          overlay.style.display = "block";
+          setTimeout(syncOverlay, 250);
+        });
 
-              const dx = startX - clientX;
-              const dy = startY - clientY;
+        var down = false, moved = false, sx, sy, startRight, startBottom;
 
-              const newRight = Math.max(0, Math.min(window.innerWidth - 75, initialRight + dx));
-              const newBottom = Math.max(0, Math.min(window.innerHeight - 75, initialBottom + dy));
+        overlay.addEventListener("pointerdown", function (e) {
+          down = true;
+          moved = false;
+          overlay.setPointerCapture(e.pointerId);
+          overlay.style.cursor = "grabbing";
+          var r = iframe.getBoundingClientRect();
+          sx = e.clientX;
+          sy = e.clientY;
+          startRight = window.innerWidth - r.right;
+          startBottom = window.innerHeight - r.bottom;
+        });
 
-              if (tidioWrapper) {
-                tidioWrapper.style.setProperty("right", newRight + "px", "important");
-                tidioWrapper.style.setProperty("bottom", newBottom + "px", "important");
-              }
-              if (tidioIframe) {
-                tidioIframe.style.setProperty("right", newRight + "px", "important");
-                tidioIframe.style.setProperty("bottom", newBottom + "px", "important");
-              }
+        overlay.addEventListener("pointermove", function (e) {
+          if (!down) return;
+          var dx = e.clientX - sx, dy = e.clientY - sy;
+          if (!moved && Math.hypot(dx, dy) < 6) return;
+          moved = true;
+          var w = iframe.offsetWidth, h = iframe.offsetHeight;
+          pos = {
+            right: Math.max(0, Math.min(window.innerWidth - w, startRight - dx)),
+            bottom: Math.max(0, Math.min(window.innerHeight - h, startBottom - dy))
+          };
+          applyPos();
+          syncOverlay();
+        });
 
-              dragHandle.style.right = (newRight + 22) + "px";
-              dragHandle.style.bottom = (newBottom + 80) + "px";
-            };
-
-            const stopDrag = () => {
-              isDragging = false;
-              dragHandle.style.cursor = "grab";
-            };
-
-            dragHandle.addEventListener("mousedown", startDrag);
-            window.addEventListener("mousemove", onDrag);
-            window.addEventListener("mouseup", stopDrag);
-
-            dragHandle.addEventListener("touchstart", startDrag, { passive: false });
-            window.addEventListener("touchmove", onDrag, { passive: false });
-            window.addEventListener("touchend", stopDrag);
+        function end() {
+          if (!down) return;
+          down = false;
+          overlay.style.cursor = "grab";
+          if (moved) {
+            try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch (e) {}
+          } else {
+            window.tidioChatApi.open();
           }
-        }, 500);
-      })();
+        }
+        overlay.addEventListener("pointerup", end);
+        overlay.addEventListener("pointercancel", end);
+      });
     </script>
   </body>
 </html>

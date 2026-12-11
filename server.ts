@@ -304,6 +304,32 @@ async function startServer() {
   app.use(express.json({ limit: '6mb' }));
   app.use('/api', verifyMutationOrigin);
 
+  // Health check (for UptimeRobot) + robots.txt / sitemap.xml served explicitly
+  app.get('/healthz', (_req, res) => {
+    res.status(200).type('text/plain').send('ok');
+  });
+
+  app.get('/robots.txt', (req, res) => {
+    const base = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+    res
+      .status(200)
+      .type('text/plain')
+      .send(`User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`);
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    const base = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+    res
+      .status(200)
+      .type('application/xml')
+      .send(
+        `<?xml version="1.0" encoding="UTF-8"?>\n` +
+          `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+          `  <url><loc>${base}/</loc></url>\n` +
+          `</urlset>\n`
+      );
+  });
+
   // Safe uploaded asset retrieval
   app.get('/uploads/:filename', async (req, res) => {
     const rawName = path.basename(req.params.filename || '');

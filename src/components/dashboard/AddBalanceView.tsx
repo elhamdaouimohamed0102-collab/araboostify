@@ -31,7 +31,7 @@ export function AddBalanceView() {
   const { bootstrap, t, lang, currency, formatPrice, navigate } = useApp();
   const methods = bootstrap?.paymentMethods || [];
   const [selectedKey, setSelectedKey] = useState<string>('cash_plus');
-  const [amountInput, setAmountInput] = useState<string>('100');
+  const [amountInput, setAmountInput] = useState<string>('5');
   const [txid, setTxid] = useState('');
   const [receiptUrl, setReceiptUrl] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -97,7 +97,7 @@ export function AddBalanceView() {
     e.preventDefault();
     setError('');
     setSuccessMsg('');
-    if (usdAmount < 1) {
+    if (usdAmount < 5) {
       setError(t.dash.minDepositError);
       return;
     }
@@ -385,7 +385,7 @@ export function AddBalanceView() {
                 id="dep-amt"
                 type="number"
                 step="0.01"
-                min="1"
+                min="5"
                 required
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
